@@ -297,9 +297,6 @@ class GeneralTab(QDialog):
         password_2 = self.config.password(
             mode=self.mode, pw_id=2, only_from_keyring=True)
 
-        print('R'*40)
-        print(f'{password_1=} {password_2=}')
-
         if password_1 is None:
             password_1 = ''
 
@@ -500,7 +497,7 @@ class GeneralTab(QDialog):
         if mode == 'local':
             self.config.set_snapshots_path(self._edit_backup_path.text())
 
-        # --- START Workaround ---
+        # --- START New Approach ---
         if mode == 'local_gocryptfs':
             gcpath = self.config.localGocryptfsPath(
                 self.config.currentProfile()
@@ -532,6 +529,9 @@ class GeneralTab(QDialog):
             mapper = backup_dest._mapper
             fp = Path.home() / 'Downloads'
             x = mapper.encrypt_paths([fp])
+
+            WEITER WEITER WEITER
+
             print('X'*50)
             print(f'{fp=} --> {x=}')
 

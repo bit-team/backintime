@@ -1769,6 +1769,10 @@ class Config:  # (configfile.ConfigFileWithProfiles):
         element of this behavior.
         """
         # ~/.local/share/backintime/anacron/1_Main_profile
+        logger.warning(
+            'DEPRECATED. Use schedule.get_anacron_spoolfile_path(profile) '
+            'instead'
+        )
 
         return str(
             schedule.get_anacron_spoolfile_path(
@@ -1844,6 +1848,11 @@ class Config:  # (configfile.ConfigFileWithProfiles):
 
         DEPRECATED: Replace by TakeBackup._backup_is_scheduled().
         """
+        logger.warning(
+            'DEPRECATED. Use TakeBackup._backup_is_scheduled() '
+            'instead'
+        )
+
         schedule_mode = self.scheduleMode(profile_id)
 
         # Just don't care about scheduling.

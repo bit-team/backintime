@@ -83,7 +83,6 @@ class BackupMessenger:
             with self._msg_file.open(mode='rt', encoding='utf-8') as handle:
                 items = handle.read().split('\n')
 
-        # TODO (buhtz): Too broad exception
         except OSError as exc:
             logger.warning(
                 'Failed to get takeSnapshot message from '
@@ -128,9 +127,6 @@ class BackupMessenger:
                      In fact currently all known plug-ins do
                      ignore the timeout value!
         """
-
-        # self._msg_file
-        # message_fn = self.config.takeSnapshotMessageFile()
 
         try:
             # Write message to file (and overwrites the previous one)

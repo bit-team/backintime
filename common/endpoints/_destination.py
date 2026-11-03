@@ -16,6 +16,7 @@ from sshcore import SSHHost
 from storagesize import StorageSize
 import logger
 import tools
+import tools_mountinfo
 from gocrypt import (init_gocryptfs_dir,
                      is_initialized,
                      forward_mount_dir,
@@ -143,7 +144,7 @@ class BackupDestination:
         if self._decrypted_path is None:
             return False
 
-        return tools.is_mounted(self._decrypted_path)
+        return tools_mountinfo.is_mounted(self._decrypted_path)
 
     def _is_initialized(self) -> bool:
         return is_initialized(self._destination_path)

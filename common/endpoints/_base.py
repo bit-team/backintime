@@ -22,7 +22,10 @@ LOCK_SUFFIX = 'lock'
 
 
 def ensure_password_cache(use_cache: bool):
-    """Start the password cache process if isn't already"""
+    """Start the password cache process if isn't already
+
+    Dev note: Might be moved into password.py module
+    """
 
     # WORKAROUND
     if not use_cache:
