@@ -100,9 +100,6 @@ def parse_rsync_progress(line: str) -> dict | None:
         )
         return None
 
-    # if matched.group(6) not in (None, 'to', 'ir'):
-    #     return None
-
     return {
         # amount of data processed (transferred or reconstructed)
         'processed': matched.group(1),
@@ -110,8 +107,8 @@ def parse_rsync_progress(line: str) -> dict | None:
         'percent': int(matched.group(2)),
         # Process speed (not transfer speed)
         'speed': matched.group(3),
-        # Depending on rsync version and other aspects this is can be the
-        # estimated time remaining or elapsed time.
+        # Depending on rsync version and other circumstances this is can be
+        # the estimated time remaining OR elapsed time.
         'time': matched.group(4),
         # Number of files transferred
         'transferred_n': int(matched.group(5)) if matched.group(5) else None,
