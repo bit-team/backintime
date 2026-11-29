@@ -641,7 +641,7 @@ class MainWindow(QMainWindow):
                 _('Shows the message about EncFS removal again.')),
             'act_help_gocrypt': (
                 icon.ENCRYPT,
-                _('Gocryptfs deprecation & migration (EncFS)'),
+                _('Gocryptfs deprecation and migration'),
                 self._slot_help_gocryptfs, None,
                 _('Shows the message about Gocryptfs deprecation again.')),
             'act_help_about': (
