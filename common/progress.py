@@ -61,9 +61,6 @@ class ProgressFile(configfile.ConfigFile):
 def parse_rsync_progress(line: str) -> dict | None:
     """Parse an rsync progress line.
 
-    Only the first line is parsed. Any content after a new line is silently
-    ignored without raising an exception.
-
     Args:
         line: A progress line caught from rsync's stdout.
 
@@ -95,8 +92,8 @@ def parse_rsync_progress(line: str) -> dict | None:
     # "ir" and "to" would be machted via the regex. IF an xfr suffix is present
     # but no check-type was machted, the line is invalid.
     if '(xfr#' in line and matched.group(5) is None:
-        logger.debug(
-            f'Reject invalid or unexpected rsync progress line: "{line}"'
+        logger.critical(
+            f'Reject invalid or unexpected rsync progress line: "{line!r}"'
         )
         return None
 
@@ -129,7 +126,7 @@ def write_to_progress_file(progress_info: dict,
     pg = ProgressFile(cfg)
 
     try:
-        pg.setStrValue('sent', progress_info['transferred'])
+        pg.setStrValue('sent', progress_info['processed'])
         pg.setIntValue('percent', progress_info['percent'])
         pg.setStrValue('speed', progress_info['speed'])
 
@@ -140,7 +137,7 @@ def write_to_progress_file(progress_info: dict,
         logger.error(
             'Unexpected error while writing rsync progress info to progress '
             f'file "{pg.filename}". Progress info: {progress_info}. '
-            f'Exception: {exc}'
+            f'Exception: {exc!r}'
         )
         pass
 

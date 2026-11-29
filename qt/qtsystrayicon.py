@@ -292,7 +292,7 @@ class QtSysTrayIcon:
         The code is a near duplicate.
         """
         data = (
-            ('transferred', _('Sent:')),
+            ('processed', _('Sent:')),
             ('speed', _('Speed:')),
             # ('eta',    _('ETA:'))
         )

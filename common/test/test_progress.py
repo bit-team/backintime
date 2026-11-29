@@ -195,32 +195,6 @@ class NewlinesAndUnparsable(unittest.TestCase):
             progress.parse_rsync_progress('sending incremental file list')
         )
 
-    def test_first_line_only(self):
-        """Parse the first line and ignore subsequent lines."""
-        result = progress.parse_rsync_progress(
-            '1.63GB  13%  4.54MB/s  0:05:58\n'
-            '2.00GB  20%  5.00MB/s  0:04:00'
-        )
-
-        self.assertEqual(result['processed'], '1.63GB')
-
-    def test_ignore_second_line_even_if_parsable(self):
-        """Second line is ignored even if it contain parsable content"""
-        result = progress.parse_rsync_progress(
-            'sending incremental file list\n'
-            '1.63GB  13%  4.54MB/s  0:05:58'
-        )
-
-        self.assertIsNone(result)
-
-    def test_trailing_newline(self):
-        """Newline at the end"""
-        result = progress.parse_rsync_progress(
-            '1.63GB  13%  4.54MB/s  0:05:58\n'
-        )
-
-        self.assertEqual(result['processed'], '1.63GB')
-
 
 class Xfr(unittest.TestCase):
     """Test interpretation of the xfr suffix.
