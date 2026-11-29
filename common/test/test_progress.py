@@ -9,7 +9,7 @@
 """Tests for rsync progress parsing.
 
 Note: Issue #2640 revealed that rsync 3.5.0 and 3.5.2 use different unit
-suffixes in progress output, e.g. GB/MB/s versus GiB/MiB/s. This tests
+suffixes in progress output, e.g. GB/MB/s versus GiB/MiB/s. These tests
 cover this difference.
 """
 import unittest
@@ -28,10 +28,13 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '1.63GB',
+                'processed': '1.63GB',
                 'percent': 13,
                 'speed': '4.54MB/s',
-                'eta': '0:05:58',
+                'time': '0:05:58',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             },
         )
 
@@ -44,10 +47,13 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '1.63GiB',
+                'processed': '1.63GiB',
                 'percent': 13,
                 'speed': '4.54MiB/s',
-                'eta': '0:05:58',
+                'time': '0:05:58',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             },
         )
 
@@ -60,14 +66,17 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '517.38K',
+                'processed': '517.38K',
                 'percent': 13,
                 'speed': '14.46MB/s',
-                'eta': '0:05:58',
+                'time': '0:05:58',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             }
         )
 
-    def test_decimal_dot_and_comma(self):
+    def test_dot_and_comma(self):
         """Rsync use decimal and thousand separators based on the local"""
 
         # Rsync (3.5) does not use a thousand separator in the speed field.
@@ -78,10 +87,13 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '12.345.678,86G',
+                'processed': '12.345.678,86G',
                 'percent': 99,
                 'speed': '10115,73GB/s',
-                'eta': '0:03:12',
+                'time': '0:03:12',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             },
         )
 
@@ -93,17 +105,20 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '12,345,678.86G',
+                'processed': '12,345,678.86G',
                 'percent': 99,
                 'speed': '10115.73GB/s',
-                'eta': '0:03:12',
+                'time': '0:03:12',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             },
         )
 
     def test_number_formats(self):
         """Different number formats and units."""
         test_data = [
-            # (sent, speed)
+            # (processed, speed)
             ('0B', '0B/s'),
             ('123B', '123B/s'),
             ('1.5kB', '2.5kB/s'),
@@ -119,7 +134,7 @@ class RsyncParsingGeneral(unittest.TestCase):
                 )
 
                 self.assertIsNotNone(result)
-                self.assertEqual(result['sent'], sent)
+                self.assertEqual(result['processed'], sent)
                 self.assertEqual(result['speed'], speed)
 
     def test_eta_formats(self):
@@ -129,16 +144,17 @@ class RsyncParsingGeneral(unittest.TestCase):
             '12:34:56',
             '?:??:??',
             '00:00:00',
+            '??:??:??',
         ]
 
-        for eta in test_data:
-            with self.subTest(eta=eta):
+        for time_data in test_data:
+            with self.subTest(time_data=time_data):
                 result = progress.parse_rsync_progress(
-                    f'1.5GB  10%  2MB/s  {eta}'
+                    f'1.5GB  10%  2MB/s  {time_data}'
                 )
 
                 self.assertIsNotNone(result)
-                self.assertEqual(result['eta'], eta)
+                self.assertEqual(result['time'], time_data)
 
     def test_whitespace_before_and_after(self):
         """Some blanks at beginning and end of input string"""
@@ -149,10 +165,13 @@ class RsyncParsingGeneral(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                'sent': '1.63GB',
+                'processed': '1.63GB',
                 'percent': 13,
                 'speed': '4.54MB/s',
-                'eta': '0:05:58',
+                'time': '0:05:58',
+                'to_check_n': None,
+                'to_check_total': None,
+                'transferred_n': None
             },
         )
 
@@ -163,14 +182,6 @@ class RsyncParsingGeneral(unittest.TestCase):
         )
 
         self.assertEqual(result['speed'], '-449.39kB/s')
-
-    def test_eta_unknown(self):
-        """Unknown ETA."""
-        result = progress.parse_rsync_progress(
-            '1.63GB  13%  4.54MB/s  ??:??:??'
-        )
-
-        self.assertEqual(result['eta'], '??:??:??')
 
 
 class NewlinesAndUnparsable(unittest.TestCase):
@@ -184,67 +195,78 @@ class NewlinesAndUnparsable(unittest.TestCase):
             progress.parse_rsync_progress('sending incremental file list')
         )
 
-    def test_first_line_only(self):
-        """Parse the first line and ignore subsequent lines."""
-        result = progress.parse_rsync_progress(
-            '1.63GB  13%  4.54MB/s  0:05:58\n'
-            '2.00GB  20%  5.00MB/s  0:04:00'
-        )
 
-        self.assertEqual(result['sent'], '1.63GB')
-
-    def test_ignore_second_line_even_if_parsable(self):
-        """Second line is ignored even if it contain parsable content"""
-        result = progress.parse_rsync_progress(
-            'sending incremental file list\n'
-            '1.63GB  13%  4.54MB/s  0:05:58'
-        )
-
-        self.assertIsNone(result)
-
-    def test_trailing_newline(self):
-        """Newline at the end"""
-        result = progress.parse_rsync_progress(
-            '1.63GB  13%  4.54MB/s  0:05:58\n'
-        )
-
-        self.assertEqual(result['sent'], '1.63GB')
-
-
-class EtaOrElapsed(unittest.TestCase):
-    """Test interpretation of the time field.
+class Xfr(unittest.TestCase):
+    """Test interpretation of the xfr suffix.
 
     https://github.com/RsyncProject/rsync/issues/1204
     """
 
-    def test_eta_no_suffix(self):
-        """No xfr suffix means ETA"""
+    def test_no_xfr(self):
+        """No suffix"""
         result = progress.parse_rsync_progress(
             '1.63GB  13%  4.54MB/s  0:05:58'
         )
 
-        self.assertEqual(result['eta'], '0:05:58')
+        self.assertEqual(result['transferred_n'], None)
+        self.assertEqual(result['to_check_n'], None)
+        self.assertEqual(result['to_check_total'], None)
 
-    def test_eta_ir_chk_suffix(self):
+    def test_ir_chk_suffix(self):
         """xfr suffix with ir-chk"""
         result = progress.parse_rsync_progress(
             '517.38K  26%   14.46MB/s    0:00:53 (xfr#53, ir-chk=169/452)'
         )
 
-        self.assertEqual(result['eta'], '0:00:53')
+        self.assertEqual(result['transferred_n'], 53)
+        self.assertEqual(result['to_check_n'], 169)
+        self.assertEqual(result['to_check_total'], None)
 
-    def test_no_eta_to_chk_suffix(self):
-        """Reject time field in case of xfr suffix with to-chk"""
+    def test_to_chk_suffix(self):
+        """xfr suffix with to-chk"""
         result = progress.parse_rsync_progress(
             '10,86G  99% 10115,73GB/s    1:23:45 (xfr#326, to-chk=0/388)'
         )
 
-        self.assertEqual(
-            result,
-            {
-                'sent': '10,86G',
-                'percent': 99,
-                'speed': '10115,73GB/s',
-                'eta': '??:??:??'
-            },
+        self.assertEqual(result['transferred_n'], 326)
+        self.assertEqual(result['to_check_n'], 0)
+        self.assertEqual(result['to_check_total'], 388)
+
+    def test_zero_xfr(self):
+        """Zero transferred files."""
+        result = progress.parse_rsync_progress(
+            '1.63GB  13%  4.54MB/s  0:05:58 (xfr#0, to-chk=0/388)'
         )
+
+        self.assertEqual(result['transferred_n'], 0)
+        self.assertEqual(result['to_check_n'], 0)
+        self.assertEqual(result['to_check_total'], 388)
+
+    def test_large_numbers(self):
+        """Large file counts."""
+        result = progress.parse_rsync_progress(
+            '1.63GB  13%  4.54MB/s  0:05:58 '
+            '(xfr#123456, to-chk=1234567/9876543)'
+        )
+
+        self.assertEqual(result['transferred_n'], 123456)
+        self.assertEqual(result['to_check_n'], 1234567)
+        self.assertEqual(result['to_check_total'], 9876543)
+
+    def test_ir_chk_zero(self):
+        """ir-chk with zero files to check."""
+        result = progress.parse_rsync_progress(
+            '1.63GB  99%  4.54MB/s  0:00:01 (xfr#326, ir-chk=0/388)'
+        )
+
+        self.assertEqual(result['transferred_n'], 326)
+        self.assertEqual(result['to_check_n'], 0)
+        self.assertIsNone(result['to_check_total'])
+
+    def test_invalid_chk_type(self):
+        """Unknown check type."""
+        result = progress.parse_rsync_progress(
+            '1.63GB  13%  4.54MB/s  0:05:58 (xfr#53, xx-chk=169/452)'
+        )
+
+        self.assertIsNone(result)

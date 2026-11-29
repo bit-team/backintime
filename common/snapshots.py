@@ -1079,14 +1079,14 @@ class Snapshots:
         '~/.local/share/backintime/worker<N>.progress' file.
 
         Args:
-            line (str): stdout line from rsync
+            line (str): stdout line or chunk from rsync
 
         Returns:
             str:        ``line`` if it had no progress infos. ``None`` if
                         ``line`` was a progress
         """
-
-        info_dict = progress.parse_rsync_progress(line)
+        # Parse only the last progress output
+        info_dict = progress.parse_rsync_progress(line.split('\r')[-1])
 
         if info_dict is None:
             return line
