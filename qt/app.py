@@ -1353,15 +1353,12 @@ class MainWindow(QMainWindow):
                              message: str) -> Generator[str, None, None]:
         """Generates formatted components of a progress bar display.
 
-        This generator yields individual parts of a progress message, including
-        the percentage completed, optionally the amount sent, current
-        speed, estimated time remaining (ETA), and a custom message.
+        This generator yields individual parts of a rsync progress message.
         Values are extracted from the provided progress object `pg`.
 
         Args:
             pg (progress.ProgressFile): An object that provides progress
-                information through methods like `intValue` and `strValue`.
-                Expected keys include 'percent', 'sent', 'speed', and 'eta'.
+                information from rsync.
             message (str): A custom message to append at the end of the
                 progress bar.
 
@@ -1370,9 +1367,9 @@ class MainWindow(QMainWindow):
                 progress bar.
         """
         d = (
-            ('sent', _('Sent:')),
+            ('transferred', _('Sent:')),
             ('speed', _('Speed:')),
-            ('eta',    _('ETA:'))
+            # ('eta',    _('ETA:'))
         )
 
         yield '{}%'.format(pg.intValue('percent'))
