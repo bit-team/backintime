@@ -1,5 +1,6 @@
 <!--
 SPDX-FileCopyrightText: © 2009 Back In Time Team <backintime-project@posteo.de>
+SPDX-FileCopyrightText: © 2028 Christian BUHTZ <c.buhtz@posteo.jp>
 
 SPDX-License-Identifier: GPL-2.0-or-later
 
