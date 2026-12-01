@@ -31,7 +31,10 @@ REX_RSYNC_PROGRESS = re.compile(
     # estimated time (or elapsed time, see next group)
     r'([\d\?]+:[\d\?]{2}:[\d\?]{2})'
     # optional suffix, e.g. (xfr#53, to-chk=169/542)
-    r'(?:\s+\(xfr#\d+, (to|ir)-chk=\d+/\d+\))?'
+    # optional: Number of files transferred
+    r'(?:\s+\(xfr#(\d+), '
+    # chk type, current, total
+    r'(to|ir)-chk=(\d+)/(\d+)\))?'
 )
 
 
@@ -58,29 +61,59 @@ class ProgressFile(configfile.ConfigFile):
 def parse_rsync_progress(line: str) -> dict | None:
     """Parse an rsync progress line.
 
-    Only the first line is parsed. Any content after a new line is silently
-    ignored without raising an exception.
-
     Args:
         line: A progress line caught from rsync's stdout.
 
     Returns:
-        A dictionary with results or `None` in case of problems.
+        A dictionary with results or `None` if the line can not be parsed. The
+        fields are:
+
+        - processed (str): Amount of data processed, including data
+          transferred or reconstructed using hard links.
+        - percent (int): Percentage of processed data.
+        - speed (str): Processing speed, not necessarily the actual
+          data transfer speed.
+        - time (str): Estimated time remaining or elapsed time,
+          depending on the rsync version and other circumstances.
+        - transferred_n (str | None): Number of files transferred.
+          None if the xfr-suffix is missing.
+        - to_check_n (str | None): Number of files still to be
+          checked or processed. None if the xfr-suffix is missing.
+        - to_check_total (str | None): Total number of files to check.
+          Discarded for ir-chk because the reported total is only an
+          approximation.
     """
     matched = REX_RSYNC_PROGRESS.match(line)
 
     if not matched:
         return None
 
-    # In case of "to-chk" the timefield is rejected because it can not clearly
-    # be interpreted.
-    eta = '??:??:??' if matched.group(5) == 'to' else matched.group(4)
+    # Allow only "ir-chk" or "to-chk" if xfr-suffix is present.
+    # "ir" and "to" would be machted via the regex. IF an xfr suffix is present
+    # but no check-type was machted, the line is invalid.
+    if '(xfr#' in line and matched.group(5) is None:
+        logger.critical(
+            f'Reject invalid or unexpected rsync progress line: "{line!r}"'
+        )
+        return None
 
     return {
-        'sent': matched.group(1),
+        # amount of data processed (transferred or reconstructed)
+        'processed': matched.group(1),
+        # processed in %
         'percent': int(matched.group(2)),
+        # Process speed (not transfer speed)
         'speed': matched.group(3),
-        'eta': eta,
+        # Depending on rsync version and other circumstances this is can be
+        # the estimated time remaining OR elapsed time.
+        'time': matched.group(4),
+        # Number of files transferred
+        'transferred_n': int(matched.group(5)) if matched.group(5) else None,
+        # Number of files need to be checked
+        'to_check_n': int(matched.group(7)) if matched.group(7) else None,
+        # Total is reliable for to-chk, not ir-chk
+        'to_check_total':
+            int(matched.group(8)) if matched.group(6) == 'to' else None
     }
 
 
@@ -93,16 +126,18 @@ def write_to_progress_file(progress_info: dict,
     pg = ProgressFile(cfg)
 
     try:
-        pg.setStrValue('sent', progress_info['sent'])
+        pg.setStrValue('sent', progress_info['processed'])
         pg.setIntValue('percent', progress_info['percent'])
         pg.setStrValue('speed', progress_info['speed'])
-        pg.setStrValue('eta', progress_info['eta'])
+
+        # See issue #2666
+        # pg.setStrValue('eta', progress_info['time'])
 
     except KeyError as exc:
         logger.error(
             'Unexpected error while writing rsync progress info to progress '
             f'file "{pg.filename}". Progress info: {progress_info}. '
-            f'Exception: {exc}'
+            f'Exception: {exc!r}'
         )
         pass
 

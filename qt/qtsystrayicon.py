@@ -292,9 +292,9 @@ class QtSysTrayIcon:
         The code is a near duplicate.
         """
         data = (
-            ('sent', _('Sent:')),
+            ('processed', _('Sent:')),
             ('speed', _('Speed:')),
-            ('eta',    _('ETA:'))
+            # ('eta',    _('ETA:'))
         )
 
         for key, txt in data:
