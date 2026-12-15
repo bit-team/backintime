@@ -20,8 +20,8 @@ import logger
 # 517.38K  26%   14.46MB/s    0:00:53 (xfr#53, ir-chk=169/452)
 # Ask regex101.com to understand details about that pattern.
 REX_RSYNC_PROGRESS = re.compile(
-    # trash at start
-    r'.*?'
+    # whitespace characters at start
+    r'^\s*'
     # bytes sent
     r'(\d*(?:[,\.]?\d+)*(?:[KkMGT](?:i?B)?|B)?)\s+'
     # percent done
