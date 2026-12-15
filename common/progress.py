@@ -27,7 +27,7 @@ REX_RSYNC_PROGRESS = re.compile(
     # percent done
     r'(\d+)%\s+'
     # speed
-    r'(-?\d+(?:[,\.]\d+)*(?:[KkMGT](?:i?B)?|B)/s)\s+'
+    r'(-?[\d,.]+(?:[KkMGT](?:i?B)?|B)/s)\s+'
     # estimated time (or elapsed time, see next group)
     r'([\d\?]+:[\d\?]{2}:[\d\?]{2})'
     # optional suffix, e.g. (xfr#53, to-chk=169/542)
