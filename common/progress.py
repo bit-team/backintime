@@ -23,7 +23,7 @@ REX_RSYNC_PROGRESS = re.compile(
     # whitespace characters at start
     r'^\s*'
     # bytes sent
-    r'(\d*(?:[,\.]?\d+)*(?:[KkMGT](?:i?B)?|B)?)\s+'
+    r'([\d,.]+(?:[KkMGT](?:i?B)?|B)?)\s+'
     # percent done
     r'(\d+)%\s+'
     # speed
