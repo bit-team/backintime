@@ -20,8 +20,8 @@ import logger
 # 517.38K  26%   14.46MB/s    0:00:53 (xfr#53, ir-chk=169/452)
 # Ask regex101.com to understand details about that pattern.
 REX_RSYNC_PROGRESS = re.compile(
-    # whitespace characters at start
-    r'^\s*'
+    # blank or tab characters at start
+    r'^[ \t]*'
     # bytes sent
     r'([\d,.]+(?:[KkMGT](?:i?B)?|B)?)\s+'
     # percent done
@@ -29,7 +29,7 @@ REX_RSYNC_PROGRESS = re.compile(
     # speed
     r'(-?[\d,.]+(?:[KkMGT](?:i?B)?|B)/s)\s+'
     # estimated time (or elapsed time, see next group)
-    r'([\d\?]+:[\d\?]{2}:[\d\?]{2})'
+    r'([\d?]+:[\d?]{2}:[\d?]{2})'
     # optional suffix, e.g. (xfr#53, to-chk=169/542)
     # optional: Number of files transferred
     r'(?:\s+\(xfr#(\d+), '
