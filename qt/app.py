@@ -1451,13 +1451,6 @@ class MainWindow(QMainWindow):
         basename = os.path.basename(os.path.normpath(full_path))
         tmp_file = os.path.join(d.name, basename)
 
-        # DEBUG
-        logger.debug(
-            'Create temporary copy: '
-            f'full_path={full_path!r}, basename={basename!r}, '
-            f'tmp_file={tmp_file!r}'
-        )
-
         if os.path.isdir(full_path):
             shutil.copytree(full_path, tmp_file, symlinks=True)
         else:
