@@ -2,6 +2,7 @@ Back In Time
 
 Version 1.7.1 IN DEVELOPMENT (????-??-??)
 * Fixed: FileExistsError when comparing backups with trailing slashes (e.g. root "/") (#2673)
+* Fix: Catastrophic backtracking in rsync progress regex (#2674, #2675)
 
 Version 1.7.0 (2026-11-29)
 * Changed: **Breaking** Deprecate local gocryptfs-encrypted profiles created with version 1.6 (#2625, #2646)
