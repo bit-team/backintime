@@ -1447,7 +1447,9 @@ class MainWindow(QMainWindow):
             sid = '_' + sid.sid
 
         d = TemporaryDirectory(prefix='backintime_', suffix=sid)
-        tmp_file = os.path.join(d.name, os.path.basename(full_path))
+
+        basename = os.path.basename(os.path.normpath(full_path))
+        tmp_file = os.path.join(d.name, basename)
 
         if os.path.isdir(full_path):
             shutil.copytree(full_path, tmp_file, symlinks=True)

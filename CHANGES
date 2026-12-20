@@ -1,14 +1,16 @@
 Back In Time
 
-IN DEVELOPMENT - Version 1.7.1 (????)
+Version 1.7.1 IN DEVELOPMENT (????-??-??)
 * Changed: **Breaking** Minial Python version increased to 3.15
+* Fixed: FileExistsError when comparing backups with trailing slashes (e.g. root "/") (#2673)
+* Fix: Catastrophic backtracking in rsync progress regex (#2674, #2675)
 
 Version 1.7.0 (2026-11-29)
 * Changed: **Breaking** Deprecate local gocryptfs-encrypted profiles created with version 1.6 (#2625, #2646)
 * Changed: Deprecate User defined plugins and warn users about their existence if found (#2424)
 * Removed: CLI Command `benchmark-cipher` (#2120, #2491, 2ce7fd6)
 * Removed: SSH Cipher (#2176, #2491, 2ce7fd6)
-* Removed: "ETA" value in status bar (#2695, RsyncProject/rsync#1204)
+* Removed: "ETA" value in status bar (#2659, RsyncProject/rsync#1204)
 * Fixed: Wipe out config file because of concurrent startup (#2638, @goingforstudying-ctrl)
 
 Version 1.6.2 (2026-10-14)
