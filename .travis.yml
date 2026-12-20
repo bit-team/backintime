@@ -28,7 +28,7 @@ python:
   - "3.13"
   - "3.14"
   # - "3.15"
-  - "3.15t-dev"
+  # - "3.15t-dev"
   # - "nightly"
  
 addons:
@@ -53,7 +53,7 @@ before_install:
 
 jobs:
   exclude:
-    - python: "3.13"
+    # - python: "3.13"
     # - python: "3.14"
     # - python: "3.15"
 
