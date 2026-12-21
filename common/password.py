@@ -251,10 +251,13 @@ class Password:
         available if User is logged in.
         """
         if self.keyringSupported:
+
             try:
                 return tools.password(service_name, user_name)
+
             except Exception:
                 logger.error('get password from Keyring failed', self)
+
         return None
 
     def passwordFromCache(self, service_name, user_name):
