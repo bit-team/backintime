@@ -207,7 +207,7 @@ def selectSnapshot(snapshotsList, cfg, snapshot_id=None, msg='SnapshotID'):
     snapshot_id = None
 
     terminal_size = tuple(shutil.get_terminal_size())
-    columns = (terminal_size()[1] - 25) // 26 + 1
+    columns = (terminal_size[0] - 25) // 26 + 1
     rows = len_snapshots // columns
 
     if len_snapshots % columns > 0:
