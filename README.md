@@ -129,8 +129,7 @@ expect them. _Back In Time_ throws this exception for security reasons.
  the [Expert Options](https://backintime.readthedocs.io/en/latest/manage-profiles.html#expert-options).
  Backups should then work again. See
  [#2636](https://github.com/bit-team/backintime/issues/2636) for further
- details. A fix is planned for
- [`1.7.0`](https://github.com/bit-team/backintime/milestone/38).
+ details. Patches from Canonical paid employees are welcome.
 
 ## Files View widget not displaying files or directories
 The main window's
