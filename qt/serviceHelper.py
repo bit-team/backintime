@@ -196,6 +196,9 @@ class UdevRules(dbus.service.Object):
                     'employees. See also upstream ticket for further '
                     'discussion '
                     'https://github.com/bit-team/backintime/issues/2636'
+                    ' WORKAROUND: See https://github.com/bit-team/backintime'
+                    '#error-invalidcmd-parameter-cmd-contains-non-whitelisted-'
+                    'with-udev-scheduled-profiles-on-ubuntu'
                     f' | {msg}'
                 )
 
