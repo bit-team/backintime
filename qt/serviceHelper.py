@@ -176,9 +176,31 @@ class UdevRules(dbus.service.Object):
             raise InvalidCmd(msg)
 
         if parts[0] != self.backintime:
-            msg = "Parameter 'cmd' contains non-whitelisted cmd/parameter " \
-                  f"({parts[0]})"
-            msg = f'{msg}\n{cmd=}\nrest of {parts=}'
+            msg = "Parameter 'cmd' contains non-whitelisted cmd/parameter."
+            msg = f'{msg} | {cmd=} | rest of {parts=}'
+
+            # Issue #2636
+            # Caused by Canonicals introduction of rust coreutils.
+            # BIT has more urgent problems than this. One of Canonical's
+            # well paid employees should be able to provide a patch.
+            # Affect users using udev schedule rules.
+            if (
+                    'cargo/bin/coreutils' in msg
+                    or 'gnunice' in msg
+                    or 'gnuionice' in msg
+            ):
+                msg = (
+                    f'Canonical Ubuntu caused this issue by '
+                    'introducing rust coreutils. Therefore, please report the '
+                    'issue to them not to upstream. Canonical has paid '
+                    'employees. See also upstream ticket for further '
+                    'discussion '
+                    'https://github.com/bit-team/backintime/issues/2636'
+                    ' WORKAROUND: See https://github.com/bit-team/backintime'
+                    '#error-invalidcmd-parameter-cmd-contains-non-whitelisted-'
+                    'with-udev-scheduled-profiles-on-ubuntu'
+                    f' | {msg}'
+                )
 
             raise InvalidCmd(msg)
 

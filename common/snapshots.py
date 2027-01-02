@@ -3269,7 +3269,10 @@ def iterSnapshots(cfg: config.Config, includeNewSnapshot: bool = False
         # point.  Now catching ValueError's only, is a compromise.
         except ValueError as exc:
             # Raised by SID.__init__() in case of invalid date format
-            logger.warning(f'"{item.name}" is not a snapshot ID. {exc=}')
+            logger.warning(
+                f'"{item.name}" is not a snapshot ID. '
+                f'| {item=} | {path=} | {exc=}'
+            )
 
 
 def listSnapshots(cfg, includeNewSnapshot=False, reverse=True):
