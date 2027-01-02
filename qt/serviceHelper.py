@@ -175,7 +175,7 @@ class UdevRules(dbus.service.Object):
 
             raise InvalidCmd(msg)
 
-        if True: #parts[0] != self.backintime:
+        if parts[0] != self.backintime:
             msg = "Parameter 'cmd' contains non-whitelisted cmd/parameter."
             msg = f'{msg} | {cmd=} | rest of {parts=}'
 
@@ -190,12 +190,13 @@ class UdevRules(dbus.service.Object):
                     or 'gnuionice' in msg
             ):
                 msg = (
-                    f' | {msg} | Canonical Ubuntu caused this issue by '
-                    'introducing rust coreutils. Therfore, please report the '
-                    'issue to them not to upstream. Canoncal has paid '
+                    f'Canonical Ubuntu caused this issue by '
+                    'introducing rust coreutils. Therefore, please report the '
+                    'issue to them not to upstream. Canonical has paid '
                     'employees. See also upstream ticket for further '
                     'discussion '
                     'https://github.com/bit-team/backintime/issues/2636'
+                    f' | {msg}'
                 )
 
             raise InvalidCmd(msg)
