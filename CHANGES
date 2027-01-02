@@ -1,9 +1,12 @@
 Back In Time
 
+Version 1.7.2 (2027-01-02)
+* Fixed: Without a backup ID CLI crash when remove or restore instead of asking for it (debian#1156671, #2689)
+
 Version 1.7.1 (2026-12-20)
 * Changed: **Breaking** Minial Python version increased to 3.15
 * Fixed: FileExistsError when comparing backups with trailing slashes (e.g. root "/") (#2673)
-* Fix: Catastrophic backtracking in rsync progress regex (#2674, #2675)
+* Fixed: Catastrophic backtracking in rsync progress regex (#2674, #2675)
 
 Version 1.7.0 (2026-11-29)
 * Changed: **Breaking** Deprecate local gocryptfs-encrypted profiles created with version 1.6 (#2625, #2646)
